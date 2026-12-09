@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="560" viewBox="0 0 760 560" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a">
+<rect width="760" height="560" fill="#f4f4f4"/>
+<rect x="40" y="40" width="300" height="158" fill="#fff" stroke="#333"/>
+<rect x="40" y="40" width="300" height="30" fill="#1f2d4d"/>
+<text x="50" y="60" fill="#fff" font-weight="bold">users</text>
+<text x="50" y="88">id  PK  int</text>
+<text x="50" y="112">username  UK  varchar(50)</text>
+<text x="50" y="136">email  UK  varchar(255)</text>
+<text x="50" y="160">password_hash  varchar(255)</text>
+<text x="50" y="184">created_at  timestamptz</text>
+<rect x="420" y="40" width="300" height="230" fill="#fff" stroke="#333"/>
+<rect x="420" y="40" width="300" height="30" fill="#1f2d4d"/>
+<text x="430" y="60" fill="#fff" font-weight="bold">polls</text>
+<text x="430" y="88">id  PK  int</text>
+<text x="430" y="112">author_id  FK  int</text>
+<text x="430" y="136">title  varchar(200)</text>
+<text x="430" y="160">description  varchar(1000)?</text>
+<text x="430" y="184">is_closed  boolean</text>
+<text x="430" y="208">closes_at  timestamptz?</text>
+<text x="430" y="232">created_at  timestamptz</text>
+<text x="430" y="256">updated_at  timestamptz</text>
+<rect x="40" y="330" width="300" height="182" fill="#fff" stroke="#333"/>
+<rect x="40" y="330" width="300" height="30" fill="#1f2d4d"/>
+<text x="50" y="350" fill="#fff" font-weight="bold">votes</text>
+<text x="50" y="378">id  PK  int</text>
+<text x="50" y="402">user_id  FK  int</text>
+<text x="50" y="426">poll_id  FK  int</text>
+<text x="50" y="450">option_id  FK  int</text>
+<text x="50" y="474">created_at  timestamptz</text>
+<text x="50" y="498">UNIQUE(user_id, poll_id)</text>
+<rect x="420" y="360" width="300" height="158" fill="#fff" stroke="#333"/>
+<rect x="420" y="360" width="300" height="30" fill="#1f2d4d"/>
+<text x="430" y="380" fill="#fff" font-weight="bold">options</text>
+<text x="430" y="408">id  PK  int</text>
+<text x="430" y="432">poll_id  FK  int</text>
+<text x="430" y="456">text  varchar(200)</text>
+<text x="430" y="480">position  int</text>
+<text x="430" y="504">UNIQUE(poll_id, text)</text>
+<line x1="340" y1="100" x2="420" y2="100" stroke="#555"/><text x="352" y="85" fill="#555" font-size="12">1:N authors</text>
+<line x1="190.0" y1="198" x2="190.0" y2="330" stroke="#555"/><text x="198.0" y="228" fill="#555" font-size="12">1 — N  casts</text>
+<line x1="570.0" y1="270" x2="570.0" y2="360" stroke="#555"/><text x="578.0" y="300" fill="#555" font-size="12">1 — 2..5  has (CASCADE)</text>
+<line x1="420" y1="250" x2="340" y2="370" stroke="#555"/><text x="345" y="300" fill="#555" font-size="12">1:N receives (RESTRICT)</text>
+<line x1="420" y1="420" x2="340" y2="440" stroke="#555"/><text x="345" y="420" fill="#555" font-size="12">1:N chosen</text>
+<text x="40" y="540" fill="#555" font-size="12">votes(option_id, poll_id) → options(id, poll_id): the option must belong to the voted poll.</text>
+</svg>
