@@ -1,5 +1,5 @@
 import { apiRequest, setToken } from "./api.js";
-import { initNav, setFieldError, setStatus } from "./ui.js";
+import { initNav, initPasswordToggles, setFieldError, setStatus } from "./ui.js";
 
 const form = document.getElementById("register-form");
 const status = document.getElementById("status");
@@ -11,6 +11,7 @@ const fields = {
 };
 
 initNav();
+initPasswordToggles();
 
 function validate() {
   const errors = [];
