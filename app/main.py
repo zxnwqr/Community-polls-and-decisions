@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import get_settings
-from app.routers import auth
+from app.routers import auth, polls
 from app.services.exceptions import ServiceError
 
 logger = logging.getLogger(__name__)
@@ -48,6 +48,7 @@ async def unhandled_error_handler(request: Request, exc: Exception):
 
 
 app.include_router(auth.router)
+app.include_router(polls.router)
 
 
 @app.get("/api/health", tags=["health"])
