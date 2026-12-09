@@ -56,6 +56,12 @@ Mark each line with ✅ when verified.
 - [ ] A poll titled `<img src=x onerror=alert(1)>` is shown as plain text (no alert)
 - [ ] Layout works at 375px width (DevTools device mode) and on desktop
 
+## Design, theme and information pages
+- [ ] The day / night switch in the header changes the theme; the choice is kept after reload and on other pages
+- [ ] Switching All / Open / Closed slides the highlight and the cards fade in without flashing
+- [ ] Footer links open About us, Privacy policy and Cookie policy; the footer stays at the bottom on short pages
+- [ ] Copy link on a poll page shows "Link copied"
+
 ## Automated tests and repository
 - [ ] `pytest -v` passes against the separate `polls_test` database
 - [ ] `.env` is not in the repository; `.env.example` contains placeholders only

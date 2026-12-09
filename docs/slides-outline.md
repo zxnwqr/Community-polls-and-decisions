@@ -1,6 +1,6 @@
 # Slides outline (PowerPoint)
 
-Style: white background, black/dark gray text, one navy accent, no animations. About 12 slides.
+Style: light gray background, white cards, one indigo accent (same as the website). About 13 slides.
 
 1. **Title**
    - Community Polls and Decisions

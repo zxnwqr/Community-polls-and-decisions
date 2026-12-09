@@ -9,14 +9,17 @@ served by a FastAPI backend; the frontend is plain HTML, CSS and JavaScript.
 ## Features
 
 - Registration, login and logout (JWT, Argon2 password hashing)
-- Poll list with search by title, open/closed filter and pagination
+- Poll list as cards with live search by title (as you type), sliding All / Open / Closed tabs and pagination
 - "My polls" page
 - Create, view, edit and delete polls; 2–5 options added and removed dynamically in the form
-- Voting (one vote per user per poll), with the user's own choice highlighted
+- Voting (one vote per user per poll) with large answer tiles; the user's own choice is highlighted
 - Manual closing by the author and automatic closing at an optional `closes_at` time
-- Results with counts, percentages (1 decimal) and simple bars
-- Loading, empty, success and error states on every page; backend error messages are shown to the user
-- Responsive, accessible, intentionally minimal design (no frameworks, no build step)
+- Results with counts, percentages (1 decimal), animated bars and a "Leading" / "Winner" badge
+- Status badges (Open, Closing soon, Closed), relative times ("3 hours ago", "closes in 2 days"), copy-link button
+- Loading (skeleton cards), empty, success (toast) and error states on every page; backend error messages are shown to the user
+- Day / night mode switch (follows the system theme until the user chooses)
+- About us, Privacy policy and Cookie policy pages linked from the footer
+- Responsive, accessible design without frameworks or a build step
 
 ## Business rules
 
@@ -98,6 +101,7 @@ Community-polls-and-decisions/
 ├── alembic.ini
 ├── frontend/
 │   ├── index.html, login.html, register.html, poll.html, poll-form.html, my-polls.html
+│   ├── about.html, privacy.html, cookies.html
 │   ├── css/style.css
 │   └── js/                  # api.js (fetch wrapper), ui.js (helpers), one script per page
 ├── scripts/seed.py          # Demo data
@@ -186,12 +190,11 @@ Created by `python -m scripts.seed`. **These passwords are for the local demo on
 
 | Username | Password |
 |---|---|
-| alice | password123 |
-| bob | password123 |
-| carol | password123 |
+| alice, bob, carol, dave, emma, farid, gulnara, timur | password123 |
 
-The seed contains open polls with and without votes, a manually closed poll, a poll closed automatically
-by its `closes_at` time, and a poll without votes that can still be edited or deleted.
+The seed creates 20 polls and 123 votes: open polls with and without votes, a poll that is "closing soon",
+manually closed polls, polls closed automatically by their `closes_at` time, and polls without votes that can
+still be edited or deleted. Running the seed again resets the demo data.
 
 ## Running the tests
 
@@ -248,7 +251,8 @@ to explain how their part works and why it was designed this way.
 
 - No refresh tokens: the access token expires after `ACCESS_TOKEN_EXPIRE_MINUTES` and the user logs in again.
   The token is stored in `localStorage`, which is simple but readable by any script on the page (mitigated by
-  never inserting user data with `innerHTML`).
+  never inserting user data with `innerHTML`). Besides the token, `localStorage` only holds the day/night
+  display preference; no application data is stored in the browser.
 - No password reset, email verification, user profile editing or account deletion.
 - A vote cannot be changed or withdrawn.
 - Results are visible to everyone at any time (also before voting); there is no "hide results until closed".
