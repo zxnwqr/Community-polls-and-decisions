@@ -1,5 +1,5 @@
 import { apiRequest, isLoggedIn, setToken } from "./api.js";
-import { getQueryParam, initNav, setFieldError, setStatus } from "./ui.js";
+import { getQueryParam, initNav, initPasswordToggles, setFieldError, setStatus } from "./ui.js";
 
 // Only allow redirects to our own pages (prevents open redirects via ?next=)
 function safeNext() {
@@ -13,6 +13,7 @@ const username = document.getElementById("username");
 const password = document.getElementById("password");
 
 initNav();
+initPasswordToggles();
 
 if (getQueryParam("loggedout")) setStatus(status, "You have been logged out.", "success");
 else if (getQueryParam("registered")) setStatus(status, "Account created. You can log in now.", "success");

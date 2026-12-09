@@ -54,11 +54,12 @@ running, two browser windows open (normal + private) so that two users can be lo
 - Show `tests/test_votes.py::test_concurrent_duplicate_votes_only_one_succeeds`.
 
 ### Bakhtiyar Idialov: frontend pages and accessibility
-- Six pages, semantic HTML (`header`, `nav`, `main`, `fieldset/legend`, `label for`), skip link,
+- Nine pages (including About, Privacy and Cookie policy), semantic HTML (`header`, `nav`, `main`, `fieldset/legend`, `label for`), skip link,
   visible focus outline, `aria-live` status regions, `aria-invalid` on wrong fields.
 - `poll-form.js`: dynamic 2–5 option inputs, options disabled with an explanation when the poll has votes.
-- Minimal neutral CSS: one navy accent, no rounded corners, responsive at 36rem breakpoint
-  (show DevTools mobile view).
+- CSS design tokens with light and dark themes (day/night switch), cards, sliding status tabs,
+  responsive breakpoints at 44rem and 30rem (show DevTools mobile view); animations are turned off for users
+  who enable "reduce motion".
 
 ### Zanggar Ushkempir: API/auth integration and UI states
 - `js/api.js`: one wrapper for all requests: adds `Authorization: Bearer`, checks `response.ok`, shows

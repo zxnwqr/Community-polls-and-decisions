@@ -3,7 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Poll form – Community Polls</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    // Apply the saved theme before the page is painted (avoids a flash of the wrong theme)
+    try { const t = localStorage.getItem("polls_theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <title>New poll – Community Polls</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234a56c7'/%3E%3Crect x='14' y='9' width='4' height='15' rx='2' fill='white'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/poll-form.js"></script>
 </head>
@@ -11,62 +17,110 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="container">
-      <a class="brand" href="index.html">Community Polls</a>
+      <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#4a56c7"/><rect x="8" y="17" width="4" height="7" rx="2" fill="#fff" opacity=".7"/><rect x="14" y="9" width="4" height="15" rx="2" fill="#fff"/><rect x="20" y="13" width="4" height="11" rx="2" fill="#fff" opacity=".85"/></svg><span>Community Polls</span></a>
       <nav class="site-nav" aria-label="Main">
         <ul>
-          <li><a href="index.html">All polls</a></li>
+          <li><a href="index.html">Explore</a></li>
           <li data-auth="in" hidden><a href="my-polls.html">My polls</a></li>
-          <li data-auth="in" hidden><a href="poll-form.html" aria-current="page">New poll</a></li>
-          <li data-auth="in" hidden><span class="nav-user">Signed in as <strong id="nav-user">…</strong></span></li>
+          <li data-auth="in" hidden><a href="poll-form.html" class="nav-cta" aria-current="page">+ New poll</a></li>
+          <li data-auth="in" hidden><span class="nav-user"><span class="avatar" id="nav-avatar" aria-hidden="true"></span><span class="nav-username"><span class="visually-hidden">Signed in as </span><span id="nav-user"></span></span></span></li>
           <li data-auth="in" hidden><button type="button" id="logout-button" class="link-button">Log out</button></li>
           <li data-auth="out"><a href="login.html">Log in</a></li>
-          <li data-auth="out"><a href="register.html">Register</a></li>
+          <li data-auth="out"><a href="register.html" class="nav-cta">Sign up</a></li>
+          <li><button type="button" class="theme-toggle" id="theme-toggle" role="switch" aria-checked="false" aria-label="Dark mode" title="Switch day / night mode">
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="currentColor"/></svg>
+            <span class="theme-toggle-knob"></span>
+          </button></li>
         </ul>
       </nav>
     </div>
   </header>
 
-  <main id="main" class="container">
+  <main id="main" class="container container-narrow">
+    <a class="back-link" id="back-link" href="index.html">← Back</a>
     <h1 id="form-heading">Create a poll</h1>
+    <p class="lead" id="form-lead">Ask a clear question and give 2 to 5 answers to choose from.</p>
     <div id="status" class="status" aria-live="polite"></div>
 
-    <form id="poll-form" class="form" novalidate hidden>
+    <form id="poll-form" class="card" novalidate hidden>
       <div class="field">
-        <label for="title">Title</label>
-        <input type="text" id="title" name="title" required minlength="3" maxlength="200" aria-describedby="title-hint">
+        <div class="label-row">
+          <label for="title">Question</label>
+          <span class="counter" id="title-counter" aria-hidden="true">0 / 200</span>
+        </div>
+        <input type="text" id="title" name="title" required minlength="3" maxlength="200" aria-describedby="title-hint"
+               placeholder="e.g. Where should we have lunch on Friday?">
         <span id="title-hint" class="hint">3–200 characters.</span>
       </div>
       <div class="field">
-        <label for="description">Description (optional)</label>
-        <textarea id="description" name="description" maxlength="1000" aria-describedby="description-hint"></textarea>
+        <div class="label-row">
+          <label for="description">Details <span class="muted">(optional)</span></label>
+          <span class="counter" id="description-counter" aria-hidden="true">0 / 1000</span>
+        </div>
+        <textarea id="description" name="description" maxlength="1000" aria-describedby="description-hint"
+                  placeholder="Add context that helps people decide."></textarea>
         <span id="description-hint" class="hint">Up to 1000 characters.</span>
       </div>
       <div class="field">
-        <label for="closes-at">Closes automatically at (optional)</label>
+        <label for="closes-at">Closes automatically <span class="muted">(optional)</span></label>
         <input type="datetime-local" id="closes-at" name="closes_at" aria-describedby="closes-hint">
-        <span id="closes-hint" class="hint">Your local time. Leave empty to close the poll manually.</span>
+        <span id="closes-hint" class="hint">Your local time. Leave empty to close the poll yourself.</span>
       </div>
 
       <fieldset id="options-fieldset" aria-describedby="options-hint">
-        <legend>Options</legend>
-        <p id="options-hint" class="hint">Between 2 and 5 options. Each must be non-empty and unique.</p>
+        <legend>Answers</legend>
+        <p id="options-hint" class="hint" style="margin-top:0;margin-bottom:0.75rem">Between 2 and 5 answers, each one unique.</p>
         <p id="options-locked" class="status status-info" hidden>
-          Options are locked because this poll already has votes. Changing them would make
-          existing votes meaningless. You can still edit the title, description and closing time.
+          Answers are locked because people have already voted. Changing them would change the meaning of
+          their votes. You can still edit the question, details and closing time.
         </p>
         <div id="options-list"></div>
-        <button type="button" id="add-option">Add option</button>
+        <button type="button" id="add-option">+ Add answer</button>
       </fieldset>
 
       <div class="actions">
-        <button type="submit" class="button-primary" id="submit-button">Create poll</button>
-        <a class="button" id="cancel-link" href="index.html">Cancel</a>
+        <button type="submit" class="button-primary button-large" id="submit-button">Publish poll</button>
+        <a class="button button-large" id="cancel-link" href="index.html">Cancel</a>
       </div>
     </form>
   </main>
-
   <footer class="site-footer">
-    <div class="container">CSS 225 Web Programming Fundamentals – Final project</div>
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#4a56c7"/><rect x="8" y="17" width="4" height="7" rx="2" fill="#fff" opacity=".7"/><rect x="14" y="9" width="4" height="15" rx="2" fill="#fff"/><rect x="20" y="13" width="4" height="11" rx="2" fill="#fff" opacity=".85"/></svg><span>Community Polls</span></a>
+        <p>Simple, fair polls for groups, classes and communities. One person, one vote, clear results.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <div>
+          <h2>Product</h2>
+          <ul>
+            <li><a href="index.html">Explore polls</a></li>
+            <li><a href="poll-form.html">Create a poll</a></li>
+            <li><a href="my-polls.html">My polls</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Company</h2>
+          <ul>
+            <li><a href="about.html">About us</a></li>
+            <li><a href="about.html#how-it-works">How it works</a></li>
+            <li><a href="about.html#team">Our team</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Legal</h2>
+          <ul>
+            <li><a href="privacy.html">Privacy policy</a></li>
+            <li><a href="cookies.html">Cookie policy</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 Community Polls. All rights reserved.</span>
+      <span>Made by Aidabol, Aslanbek, Bakhtiyar and Zanggar</span>
+    </div>
   </footer>
 </body>
 </html>

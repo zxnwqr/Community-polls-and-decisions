@@ -1,5 +1,5 @@
 import { apiRequest, isLoggedIn } from "./api.js";
-import { el, formatDate, getQueryParam, initNav, plural, setStatus } from "./ui.js";
+import { el, formatDate, getQueryParam, initNav, plural, relativeTime, setStatus, showToast, statusPill } from "./ui.js";
 
 const pollId = Number(getQueryParam("id"));
 
@@ -9,27 +9,33 @@ const voteForm = document.getElementById("vote-form");
 const voteOptions = document.getElementById("vote-options");
 const voteStatus = document.getElementById("vote-status");
 const resultsStatus = document.getElementById("results-status");
-const resultsTable = document.getElementById("results-table");
-const resultsBody = document.getElementById("results-body");
-const resultsCaption = document.getElementById("results-caption");
+const resultsList = document.getElementById("results-list");
+const resultsTotal = document.getElementById("results-total");
 const authorActions = document.getElementById("author-actions");
 const authorStatus = document.getElementById("author-status");
 const authorHint = document.getElementById("author-hint");
 const editLink = document.getElementById("edit-link");
 const closeButton = document.getElementById("close-button");
 const deleteButton = document.getElementById("delete-button");
+const copyLinkButton = document.getElementById("copy-link");
 
 let poll = null;
 
 function renderPoll() {
   document.title = `${poll.title} – Community Polls`;
   document.getElementById("poll-title").textContent = poll.title;
+  document.getElementById("poll-pill").replaceWith(Object.assign(statusPill(poll), { id: "poll-pill" }));
+  document.getElementById("poll-author").textContent = poll.author.username;
+  document.getElementById("poll-avatar").textContent = poll.author.username.slice(0, 1);
 
-  const meta = [`by ${poll.author.username}`, `created ${formatDate(poll.created_at)}`];
-  if (poll.is_closed) meta.push("closed");
-  else if (poll.closes_at) meta.push(`closes ${formatDate(poll.closes_at)}`);
-  else meta.push("open");
-  document.getElementById("poll-meta").textContent = meta.join(" · ");
+  const created = document.getElementById("poll-created");
+  created.textContent = `asked ${relativeTime(poll.created_at)}`;
+  created.title = formatDate(poll.created_at);
+
+  const countdown = document.getElementById("poll-countdown");
+  if (poll.is_closed) countdown.textContent = "Voting has ended";
+  else if (poll.closes_at) countdown.textContent = `Closes ${relativeTime(poll.closes_at)} · ${formatDate(poll.closes_at)}`;
+  else countdown.textContent = "Open until the author closes it";
 
   const description = document.getElementById("poll-description");
   description.textContent = poll.description || "";
@@ -45,17 +51,19 @@ function renderVoteSection() {
   const myOption = poll.options.find((o) => o.id === poll.my_option_id);
 
   if (poll.has_voted) {
-    setStatus(voteStatus, `You voted for "${myOption ? myOption.text : "an option"}".`, "success");
+    setStatus(voteStatus, `You voted for "${myOption ? myOption.text : "an option"}". Thanks for taking part!`, "success");
     return;
   }
   if (poll.is_closed) {
-    setStatus(voteStatus, "This poll is closed. Voting is no longer possible.", "info");
+    setStatus(voteStatus, "This poll is closed, so voting is no longer possible.", "info");
     return;
   }
   if (!isLoggedIn()) {
     voteStatus.className = "status status-info";
     voteStatus.replaceChildren(
       el("a", { href: `login.html?next=${encodeURIComponent(`poll.html?id=${poll.id}`)}`, text: "Log in" }),
+      " or ",
+      el("a", { href: "register.html", text: "create an account" }),
       " to vote in this poll.",
     );
     return;
@@ -67,7 +75,7 @@ function renderVoteSection() {
       el(
         "label",
         { className: "vote-option" },
-        el("input", { type: "radio", name: "option", value: String(option.id), required: true }),
+        el("input", { type: "radio", name: "option", value: String(option.id) }),
         el("span", { text: option.text }),
       ),
     ),
@@ -85,34 +93,53 @@ function renderAuthorActions() {
   deleteButton.hidden = poll.total_votes > 0;
 
   const hints = [];
-  if (poll.total_votes > 0) hints.push("Options are locked and the poll cannot be deleted because it has votes.");
+  if (poll.total_votes > 0) hints.push("Answers are locked and the poll cannot be deleted because people have voted.");
   if (poll.is_closed) hints.push("Closed polls cannot be edited.");
   authorHint.textContent = hints.join(" ");
 }
 
 async function loadResults() {
-  setStatus(resultsStatus, "Loading results…", "loading");
+  if (!resultsList.childElementCount) setStatus(resultsStatus, "Loading results…", "loading");
   try {
     const data = await apiRequest(`/polls/${pollId}/results`);
-    setStatus(resultsStatus, data.total_votes === 0 ? "No votes yet." : "");
-    resultsBody.replaceChildren(
+    setStatus(resultsStatus, data.total_votes === 0 ? "No votes yet. Results will appear here." : "");
+    const top = Math.max(...data.results.map((r) => r.count));
+
+    const fills = [];
+    resultsList.replaceChildren(
       ...data.results.map((result) => {
         const mine = poll && result.option_id === poll.my_option_id;
-        const label = el("div", { className: mine ? "my-choice" : "", text: mine ? `${result.text} (your vote)` : result.text });
+        const leader = data.total_votes > 0 && result.count === top;
         const fill = el("div", { className: "bar-fill" });
-        fill.style.width = `${result.percentage}%`;
-        const bar = el("div", { className: "bar", role: "presentation" }, fill);
+        fill.style.width = "0%";
+        fills.push([fill, result.percentage]);
         return el(
-          "tr",
-          {},
-          el("td", {}, label, bar),
-          el("td", { className: "num", text: String(result.count) }),
-          el("td", { className: "num", text: `${result.percentage.toFixed(1)}%` }),
+          "div",
+          { className: leader ? "result result-leader" : "result", role: "listitem" },
+          el(
+            "div",
+            { className: "result-row" },
+            el(
+              "span",
+              { className: "result-label" },
+              result.text,
+              leader ? el("span", { className: "result-tag", text: data.is_closed ? "Winner" : "Leading" }) : null,
+              mine ? el("span", { className: "result-tag", text: "Your vote" }) : null,
+            ),
+            el(
+              "span",
+              { className: "result-numbers" },
+              plural(result.count, "vote"),
+              el("strong", { text: `${result.percentage.toFixed(1)}%` }),
+            ),
+          ),
+          el("div", { className: "bar", "aria-hidden": "true" }, fill),
         );
       }),
     );
-    resultsCaption.textContent = `Total: ${plural(data.total_votes, "vote")}`;
-    resultsTable.hidden = false;
+    // Grow the bars after they are on screen
+    requestAnimationFrame(() => requestAnimationFrame(() => fills.forEach(([f, p]) => (f.style.width = `${p}%`))));
+    resultsTotal.textContent = `${plural(data.total_votes, "vote")} in total`;
   } catch (error) {
     setStatus(resultsStatus, error.message, "error");
   }
@@ -135,7 +162,7 @@ voteForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const selected = voteForm.querySelector("input[name=option]:checked");
   if (!selected) {
-    setStatus(voteStatus, "Please choose an option before voting.", "error");
+    setStatus(voteStatus, "Please choose an answer before voting.", "error");
     voteForm.querySelector("input[name=option]").focus();
     return;
   }
@@ -146,12 +173,21 @@ voteForm.addEventListener("submit", async (event) => {
     await apiRequest(`/polls/${pollId}/vote`, { method: "POST", body: { option_id: Number(selected.value) } });
     poll = await apiRequest(`/polls/${pollId}`);
     renderPoll();
-    setStatus(voteStatus, "Thank you! Your vote has been recorded.", "success");
+    showToast("Your vote has been recorded");
     await loadResults();
   } catch (error) {
     setStatus(voteStatus, error.message, "error");
   } finally {
     button.disabled = false;
+  }
+});
+
+copyLinkButton.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(window.location.href);
+    showToast("Link copied. Share it with your group!");
+  } catch {
+    showToast("Could not copy the link automatically");
   }
 });
 
@@ -161,8 +197,9 @@ closeButton.addEventListener("click", async () => {
   setStatus(authorStatus, "Closing poll…", "loading");
   try {
     poll = await apiRequest(`/polls/${pollId}/close`, { method: "POST" });
+    setStatus(authorStatus, "");
     renderPoll();
-    setStatus(authorStatus, "Poll closed.", "success");
+    showToast("Poll closed");
     await loadResults();
   } catch (error) {
     setStatus(authorStatus, error.message, "error");

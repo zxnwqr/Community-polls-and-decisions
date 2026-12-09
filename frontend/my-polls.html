@@ -3,7 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    // Apply the saved theme before the page is painted (avoids a flash of the wrong theme)
+    try { const t = localStorage.getItem("polls_theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
   <title>My polls – Community Polls</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234a56c7'/%3E%3Crect x='14' y='9' width='4' height='15' rx='2' fill='white'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/my-polls.js"></script>
 </head>
@@ -11,16 +17,21 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="container">
-      <a class="brand" href="index.html">Community Polls</a>
+      <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#4a56c7"/><rect x="8" y="17" width="4" height="7" rx="2" fill="#fff" opacity=".7"/><rect x="14" y="9" width="4" height="15" rx="2" fill="#fff"/><rect x="20" y="13" width="4" height="11" rx="2" fill="#fff" opacity=".85"/></svg><span>Community Polls</span></a>
       <nav class="site-nav" aria-label="Main">
         <ul>
-          <li><a href="index.html">All polls</a></li>
+          <li><a href="index.html">Explore</a></li>
           <li data-auth="in" hidden><a href="my-polls.html" aria-current="page">My polls</a></li>
-          <li data-auth="in" hidden><a href="poll-form.html">New poll</a></li>
-          <li data-auth="in" hidden><span class="nav-user">Signed in as <strong id="nav-user">…</strong></span></li>
+          <li data-auth="in" hidden><a href="poll-form.html" class="nav-cta">+ New poll</a></li>
+          <li data-auth="in" hidden><span class="nav-user"><span class="avatar" id="nav-avatar" aria-hidden="true"></span><span class="nav-username"><span class="visually-hidden">Signed in as </span><span id="nav-user"></span></span></span></li>
           <li data-auth="in" hidden><button type="button" id="logout-button" class="link-button">Log out</button></li>
           <li data-auth="out"><a href="login.html">Log in</a></li>
-          <li data-auth="out"><a href="register.html">Register</a></li>
+          <li data-auth="out"><a href="register.html" class="nav-cta">Sign up</a></li>
+          <li><button type="button" class="theme-toggle" id="theme-toggle" role="switch" aria-checked="false" aria-label="Dark mode" title="Switch day / night mode">
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="currentColor"/></svg>
+            <span class="theme-toggle-knob"></span>
+          </button></li>
         </ul>
       </nav>
     </div>
@@ -28,29 +39,62 @@
 
   <main id="main" class="container">
     <div class="page-head">
-      <h1>My polls</h1>
-      <a class="button button-primary" href="poll-form.html">Create poll</a>
+      <div>
+        <h1>My polls</h1>
+        <p class="muted" id="summary" aria-live="polite">Polls you have created.</p>
+      </div>
+      <a class="button button-primary" href="poll-form.html">+ New poll</a>
     </div>
 
-    <form id="filters" class="filters" aria-label="Filter my polls">
-      <div class="field field-small">
-        <label for="status-filter">Status</label>
-        <select id="status-filter" name="status">
-          <option value="">All</option>
-          <option value="open">Open</option>
-          <option value="closed">Closed</option>
-        </select>
-      </div>
-      <button type="submit">Apply</button>
+    <form id="filters" class="toolbar" aria-label="Filter my polls">
+      <fieldset class="segmented">
+        <legend class="visually-hidden">Status</legend>
+        <span class="segmented-indicator" aria-hidden="true"></span>
+        <input type="radio" name="status" id="status-all" value="" checked><label for="status-all">All</label>
+        <input type="radio" name="status" id="status-open" value="open"><label for="status-open">Open</label>
+        <input type="radio" name="status" id="status-closed" value="closed"><label for="status-closed">Closed</label>
+      </fieldset>
     </form>
 
     <div id="status" class="status" aria-live="polite"></div>
-    <p id="summary" class="muted" aria-live="polite"></p>
-    <ul id="poll-list" class="poll-list"></ul>
+    <ul id="poll-list" class="poll-grid"></ul>
   </main>
-
   <footer class="site-footer">
-    <div class="container">CSS 225 Web Programming Fundamentals – Final project</div>
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#4a56c7"/><rect x="8" y="17" width="4" height="7" rx="2" fill="#fff" opacity=".7"/><rect x="14" y="9" width="4" height="15" rx="2" fill="#fff"/><rect x="20" y="13" width="4" height="11" rx="2" fill="#fff" opacity=".85"/></svg><span>Community Polls</span></a>
+        <p>Simple, fair polls for groups, classes and communities. One person, one vote, clear results.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <div>
+          <h2>Product</h2>
+          <ul>
+            <li><a href="index.html">Explore polls</a></li>
+            <li><a href="poll-form.html">Create a poll</a></li>
+            <li><a href="my-polls.html">My polls</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Company</h2>
+          <ul>
+            <li><a href="about.html">About us</a></li>
+            <li><a href="about.html#how-it-works">How it works</a></li>
+            <li><a href="about.html#team">Our team</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Legal</h2>
+          <ul>
+            <li><a href="privacy.html">Privacy policy</a></li>
+            <li><a href="cookies.html">Cookie policy</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 Community Polls. All rights reserved.</span>
+      <span>Made by Aidabol, Aslanbek, Bakhtiyar and Zanggar</span>
+    </div>
   </footer>
 </body>
 </html>

@@ -32,14 +32,16 @@ function updateOptionControls() {
   });
   optionInputs().forEach((input, index) => {
     input.disabled = !optionsEditable;
-    document.querySelector(`label[for="${input.id}"]`).textContent = `Option ${index + 1}`;
+    input.placeholder = `Answer ${index + 1}`;
+    document.querySelector(`label[for="${input.id}"]`).textContent = `Answer ${index + 1}`;
+    input.closest(".option-row").querySelector(".option-number").textContent = index + 1;
   });
 }
 
 function addOptionRow(value = "") {
   rowCounter += 1;
   const id = `option-${rowCounter}`;
-  const label = el("label", { for: id });
+  const label = el("label", { for: id, className: "visually-hidden" });
   const input = el("input", { type: "text", id, maxlength: "200", required: true, value });
   const removeButton = el("button", {
     type: "button",
@@ -50,7 +52,8 @@ function addOptionRow(value = "") {
       optionInputs().at(-1)?.focus();
     },
   });
-  const row = el("div", {}, label, el("div", { className: "option-row" }, input, removeButton));
+  const number = el("span", { className: "option-number", "aria-hidden": "true" });
+  const row = el("div", {}, label, el("div", { className: "option-row" }, number, input, removeButton));
   optionsList.append(row);
   updateOptionControls();
   return input;
@@ -112,6 +115,8 @@ async function loadForEdit() {
     document.title = "Edit poll – Community Polls";
     document.querySelector('a[href="poll-form.html"][aria-current]')?.removeAttribute("aria-current");
     document.getElementById("form-heading").textContent = "Edit poll";
+    document.getElementById("form-lead").textContent = "Update your question. Changes are visible to everyone right away.";
+    document.getElementById("back-link").href = `poll.html?id=${poll.id}`;
     submitButton.textContent = "Save changes";
     document.getElementById("cancel-link").href = `poll.html?id=${poll.id}`;
 
@@ -122,6 +127,7 @@ async function loadForEdit() {
     optionsLocked.hidden = optionsEditable;
     originalOptions = poll.options.map((o) => o.text);
     poll.options.forEach((option) => addOptionRow(option.text));
+    updateCounters();
 
     setStatus(status, "");
     form.hidden = false;
@@ -129,6 +135,21 @@ async function loadForEdit() {
     setStatus(status, error.message, "error");
   }
 }
+
+// Live "12 / 200" character counters
+const counters = [
+  [titleInput, document.getElementById("title-counter"), 200],
+  [descriptionInput, document.getElementById("description-counter"), 1000],
+];
+
+function updateCounters() {
+  for (const [input, counter, max] of counters) {
+    counter.textContent = `${input.value.length} / ${max}`;
+    counter.classList.toggle("counter-over", input.value.length > max * 0.9);
+  }
+}
+
+counters.forEach(([input]) => input.addEventListener("input", updateCounters));
 
 addOptionButton.addEventListener("click", () => {
   if (optionInputs().length < MAX_OPTIONS) addOptionRow().focus();
@@ -168,7 +189,7 @@ form.addEventListener("submit", async (event) => {
     } else {
       poll = await apiRequest("/polls", { method: "POST", body: { ...fields, options } });
     }
-    setStatus(status, "Saved. Opening the poll…", "success");
+    setStatus(status, editId ? "Changes saved. Opening the poll…" : "Poll published. Opening it…", "success");
     window.location.href = `poll.html?id=${poll.id}`;
   } catch (error) {
     setStatus(status, error.message, "error");
