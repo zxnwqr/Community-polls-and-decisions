@@ -110,6 +110,7 @@ async function loadForEdit() {
       return;
     }
     document.title = "Edit poll – Community Polls";
+    document.querySelector('a[href="poll-form.html"][aria-current]')?.removeAttribute("aria-current");
     document.getElementById("form-heading").textContent = "Edit poll";
     submitButton.textContent = "Save changes";
     document.getElementById("cancel-link").href = `poll.html?id=${poll.id}`;
@@ -140,7 +141,9 @@ form.addEventListener("submit", async (event) => {
     setFieldError(input, errors.some(([i]) => i === input)),
   );
   if (errors.length) {
-    setStatus(status, errors.map(([, message]) => message).join(" "), "error");
+    // Several fields can share one message (e.g. two empty options): show each message once
+    const messages = [...new Set(errors.map(([, message]) => message))];
+    setStatus(status, messages.join(" "), "error");
     errors[0][0].focus();
     return;
   }
