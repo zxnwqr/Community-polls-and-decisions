@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register – Community Polls</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/register.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html">Community Polls</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html">All polls</a></li>
+          <li data-auth="in" hidden><a href="my-polls.html">My polls</a></li>
+          <li data-auth="in" hidden><a href="poll-form.html">New poll</a></li>
+          <li data-auth="in" hidden><span class="nav-user">Signed in as <strong id="nav-user">…</strong></span></li>
+          <li data-auth="in" hidden><button type="button" id="logout-button" class="link-button">Log out</button></li>
+          <li data-auth="out"><a href="login.html">Log in</a></li>
+          <li data-auth="out"><a href="register.html" aria-current="page">Register</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <h1>Create an account</h1>
+    <div id="status" class="status" aria-live="polite"></div>
+
+    <form id="register-form" class="form" novalidate>
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" autocomplete="username" required
+               minlength="3" maxlength="50" pattern="[A-Za-z0-9_]+" aria-describedby="username-hint">
+        <span id="username-hint" class="hint">3–50 characters: letters, digits and underscore.</span>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" required maxlength="255">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="new-password" required
+               minlength="8" maxlength="128" aria-describedby="password-hint">
+        <span id="password-hint" class="hint">At least 8 characters.</span>
+      </div>
+      <div class="field">
+        <label for="password-confirm">Repeat password</label>
+        <input type="password" id="password-confirm" name="password-confirm" autocomplete="new-password" required>
+      </div>
+      <div class="actions">
+        <button type="submit" class="button-primary">Register</button>
+      </div>
+    </form>
+
+    <p>Already registered? <a href="login.html">Log in</a>.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">CSS 225 Web Programming Fundamentals – Final project</div>
+  </footer>
+</body>
+</html>

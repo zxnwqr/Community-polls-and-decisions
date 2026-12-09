@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My polls – Community Polls</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/my-polls.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html">Community Polls</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html">All polls</a></li>
+          <li data-auth="in" hidden><a href="my-polls.html" aria-current="page">My polls</a></li>
+          <li data-auth="in" hidden><a href="poll-form.html">New poll</a></li>
+          <li data-auth="in" hidden><span class="nav-user">Signed in as <strong id="nav-user">…</strong></span></li>
+          <li data-auth="in" hidden><button type="button" id="logout-button" class="link-button">Log out</button></li>
+          <li data-auth="out"><a href="login.html">Log in</a></li>
+          <li data-auth="out"><a href="register.html">Register</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <div class="page-head">
+      <h1>My polls</h1>
+      <a class="button button-primary" href="poll-form.html">Create poll</a>
+    </div>
+
+    <form id="filters" class="filters" aria-label="Filter my polls">
+      <div class="field field-small">
+        <label for="status-filter">Status</label>
+        <select id="status-filter" name="status">
+          <option value="">All</option>
+          <option value="open">Open</option>
+          <option value="closed">Closed</option>
+        </select>
+      </div>
+      <button type="submit">Apply</button>
+    </form>
+
+    <div id="status" class="status" aria-live="polite"></div>
+    <p id="summary" class="muted" aria-live="polite"></p>
+    <ul id="poll-list" class="poll-list"></ul>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">CSS 225 Web Programming Fundamentals – Final project</div>
+  </footer>
+</body>
+</html>
