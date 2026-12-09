@@ -83,7 +83,7 @@ router returns `201` → `poll.js` reloads the poll and results and updates the 
 ## Folder structure
 
 ```
-community-polls/
+Community-polls-and-decisions/
 ├── app/
 │   ├── main.py              # FastAPI app, CORS, error handlers, routers
 │   ├── config.py            # Settings from .env (pydantic-settings)
@@ -133,8 +133,8 @@ recreated on every test run, so never point it at real data).
 ### 3. Python environment
 
 ```bash
-git clone https://github.com/<your-account>/community-polls.git
-cd community-polls
+git clone https://github.com/zxnwqr/Community-polls-and-decisions.git
+cd Community-polls-and-decisions
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
